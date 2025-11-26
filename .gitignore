@@ -16,9 +16,9 @@ DerivedData/
 !default.perspectivev3
 
 # Large Framework Files
-wizzMVP/Frameworks/GoogleHomeTypes.xcframework/ios-arm64/GoogleHomeTypes.a
-wizzMVP/Frameworks/GoogleHomeTypes.xcframework/ios-arm64_x86_64-simulator/GoogleHomeTypes.a
-wizzMVP/Frameworks/GoogleHomeSDK.xcframework/**/*.a
+smarthomeApp/Frameworks/GoogleHomeTypes.xcframework/ios-arm64/GoogleHomeTypes.a
+smarthomeApp/Frameworks/GoogleHomeTypes.xcframework/ios-arm64_x86_64-simulator/GoogleHomeTypes.a
+smarthomeApp/Frameworks/GoogleHomeSDK.xcframework/**/*.a
 
 # macOS
 .DS_Store

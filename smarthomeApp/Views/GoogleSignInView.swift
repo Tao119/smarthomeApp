@@ -17,7 +17,7 @@ struct GoogleSignInView: View {
                         .font(.system(size: 80))
                         .foregroundColor(.blue)
                     
-                    Text("Wizz Smart Home")
+                    Text("Smart Home App")
                         .font(.largeTitle)
                         .fontWeight(.bold)
                     

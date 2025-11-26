@@ -15,7 +15,7 @@ struct smarthomeAppApp: App {
         WindowGroup {
             ContentView()
                 .onAppear {
-                    print("🏠 smarthome MVP started")
+                    print("🏠 Smart Home App started")
                 }
                 .onOpenURL { url in
                     print("📱 SceneDelegate: onOpenURL called")
