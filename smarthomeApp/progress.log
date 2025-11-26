@@ -1,0 +1,327 @@
+# smarthomeApp 開発進捗ログ
+
+## 2024-01-XX ビルドエラー修正
+- GoogleHomeServiceクラスのDebugView用プロパティ追加
+  - connectionStatusプロパティを追加（connectionStateのエイリアス）
+  - lastErrorプロパティをHomeServiceError?型として適切に定義
+  - printSDKDebugInfo()メソッドを追加
+  - getSDKStatus()メソッドを追加
+
+- DebugView.swiftのエラー修正
+  - lastError.localizedDescriptionを使用するよう修正
+  - 型の不一致エラーを解消
+
+- 残りのビルドエラー
+  - GoogleHomeService.swift 405行目: print文内のlastError表示部分の修正が必要
+  - 上記を修正すればビルドエラーは解消される見込み
+
+## 2024-01-XX ビルドエラー完全解消
+- GoogleHomeService.swift 405行目のエラー修正
+  - lastError ?? "None"の型不一致を解消
+  - if-else文を使用して適切に処理するよう変更
+
+- DeviceListView.swiftのエラー修正
+  - 117行目: lastErrorをlocalizedDescriptionで文字列化
+  - 260行目: 文字列をHomeServiceError型に変換
+
+## 2024-01-XX OAuth認証コールバック問題の調査
+- 問題: Safariで認証完了後、アプリに戻っても認証状態が更新されない
+- 対策:
+  1. AppDelegateの`application(_:open:options:)`に詳細ログ追加
+  2. SceneDelegate対応のため`onOpenURL`モディファイア追加
+  3. GoogleTokenManagerのトークン保存/読み込みのデバッグログ強化
+  4. UserDefaultsのキー一覧表示を追加
+
+## 2024-01-XX Google Home API実装
+- OAuth認証成功後の実装を更新
+- Google Home APIへの実際の接続実装：
+  1. Home.connect()を使用した接続
+  2. Structure、Room、Deviceの取得を実装
+  3. デバイスタイプのマッピング（Matter/Googleデバイス）
+  4. デバイス制御の実装（OnOff、Brightness、Temperature、Position）
+
+- UIの改善：
+  1. 家と部屋の情報表示
+  2. サポート外デバイスの表示（camera、vacuum、unknown）
+  3. 部屋名の表示
+
+## 2024-01-XX ビルドエラー修正（SDK未実装対応）
+- Google Home SDKの実際の型が存在しないため、暫定実装に戻した
+- 修正内容：
+  1. Home.connect()をコメントアウトして暫定実装に
+  2. Structure/Room/Deviceの取得をモックデータに
+  3. デバイスタイプマッピングを簡略化
+  4. デバイス制御をシミュレーションに
+  5. DebugViewのエラーも修正
+
+## 2024-01-XX モックデータ切り替え機能追加
+- モックデータを削除し、実データ取得をデフォルトに
+- データ取得できない場合は「データ取得不可能」を表示
+- モックデータモードの切り替え機能を追加：
+  1. GoogleHomeServiceにuseMockDataフラグを追加
+  2. DeviceListViewに切り替えボタンを追加
+  3. DebugViewにも切り替えボタンを追加
+  4. エラーメッセージを明確化
+
+## 2024-01-XX Google Home SDK実装完了
+- Google Home SDKの実際のAPIを使用するよう実装を更新
+- 実装内容：
+  1. Home.connect()を使用した接続処理
+  2. Structure、Room、Deviceの取得（実API使用）
+  3. HomeError型の追加とエラーハンドリング
+  4. StructureModel、RoomModelにSDKからの初期化メソッド追加
+  5. デバイスタイプのマッピング処理（暫定実装）
+
+## 2024-01-XX 認証エラーの調査
+- Google Home SDK接続時にAuthorizationError error 3が発生
+- 原因：Google Home SDKはGoogle Sign-In SDKを使用した認証を期待
+- 現在の実装は直接OAuthを使用しているため、SDKが認識できない
+
+## 2024-01-XX モックデータ完全削除
+- モックデータ関連のコードをすべて削除
+- OAuth 2.0認証を使用した実データのみで動作
+- UserDefaultsを使用してSDKにOAuthトークンを渡す方法を実装
+- Google Sign-In SDKキーも設定して互換性を向上
+
+## 2024-01-XX Google Sign-In統合
+- Google Home SDKの認証エラー（AuthorizationError error 3）の対策実装
+- Google Sign-In SDKとOAuth 2.0の両方をサポート：
+  1. GoogleSignInServiceクラスを実装
+  2. GoogleHomeSDKBridgeクラスでSDKとSign-Inを橋渡し
+  3. DebugViewに認証方法切り替え機能を追加
+  4. Google Sign-Inボタンとスコープリクエストを実装
+
+- 実装内容：
+  - Google Sign-Inの初期化とコールバック処理
+  - トークンの自動リフレッシュ機能
+  - OAuth 2.0との互換性維持（GoogleTokenManagerで相互運用）
+  - デバッグ情報の拡充
+
+## 2024-01-XX ビルドエラー修正（重複ファイル）
+- GoogleSignInService.swiftの重複によるビルドエラーを修正
+- 原因：同じファイルが2箇所に存在
+  - /Services/GoogleSignIn/GoogleSignInService.swift (新) - 使用中
+  - /Services/GoogleSignInService.swift (旧) - 削除対象
+- 削除が必要なファイル：
+  - /Services/GoogleSignInService_old.swift
+  - /Services/GoogleSignInService_temp/ (空ディレクトリ)
+- 手動での削除が必要（ファイルシステムの制限）
+
+## 2024-01-XX インポート修正
+- GoogleSignInView.swiftでGIDGoogleUserが見つからないエラーを修正
+- 原因：GoogleSignInフレームワークのインポートが不足
+- 対策：import GoogleSignInを追加
+
+## 2024-01-XX DebugViewエラー修正
+- オプショナルなDateのアンラップエラーを修正
+  - user.accessToken.expirationDateがオプショナルなので、適切にアンラップ
+- iOS 17で非推奨のonChange修正
+  - onChange(of:perform:)からonChange(of:)の新しい形式に変更
+  - 2パラメータ（oldValue, newValue）のクロージャを使用
+
+## 2024-01-XX GoogleSignInServiceエラー修正
+- GIDToken型のエラーを修正
+  - refreshTokenはオプショナルチェーン不要
+  - idTokenプロパティがGIDGoogleUserに存在しないためnilを設定
+  - expirationDateがオプショナルなので適切に処理
+  - addScopesの戻り値がVoidに変更されたため修正
+- DebugViewのtry?の未使用警告を修正
+  - do-catchで適切にエラーハンドリング
+
+## 2024-01-XX saveTokensメソッド修正
+- GoogleTokenManagerのsaveTokensメソッドのシグネチャを確認
+- idTokenパラメータが存在しないため削除
+- userEmailパラメータを追加してユーザー情報を保存
+
+## 2024-01-XX SDK Bridge修正
+- Google Sign-In成功後もSDK Bridgeが「Google Sign-Inが必要です」エラーを出す問題を修正
+- 原因：
+  1. configure()メソッドが非同期処理を含むが、initで同期的に呼ばれていた
+  2. Google Sign-In後の再設定が正しく動作していなかった
+- 対策：
+  1. configureAsync()メソッドを作成して非同期処理を分離
+  2. Google Sign-In状態変更の通知を監視
+  3. GoogleHomeServiceでSDK Bridgeの設定完了を待つロジックを追加
+
+## 2024-01-XX Google Home SDK認証エラー対策
+- AuthorizationError error 3が発生する問題に対応
+- 原因：Google Home SDKが特定の方法で認証情報にアクセスすることを期待
+- 対策：
+  1. GoogleHomeSDKBridgeに認証情報を設定するメソッドを追加
+  2. UserDefaultsに複数のキーでトークンを保存
+  3. Keychainにもトークンを保存
+  4. Home SDK固有のスコープをリクエストする機能を追加
+  5. App初期化時にデバッグログを有効化
+
+## 2024-01-XX エラー名重複修正
+- GoogleSignInErrorが複数ファイルで定義されていた問題を修正
+- GoogleHomeSDKBridge.swiftから重複定義を削除
+- HomeSDKBridgeErrorに名前を変更して衝突を回避
+
+## 2024-01-XX smarthomeAppAppエラー修正
+- Google Home SDK設定オプションのエラーを修正
+- enableDebugLoggingプロパティが存在しないため削除
+- serverClientIDが読み取り専用プロパティのため設定コードを削除
+
+## 2024-01-XX 無効なスコープエラー修正
+- Google Sign-In時に「invalid_scope」エラーが発生
+- 原因："https://www.googleapis.com/auth/home.app"スコープが無効
+- 対策：有効なスコープに変更
+  - homegraph
+  - home.platform.selected.devices
+- これらはエラーメッセージで有効と確認されたスコープ
+
+## 2024-01-XX homegraphスコープ削除
+- homegraphスコープはGoogle Home APIs for iOSでは使用しない
+- home.platform.selected.devicesスコープのみを使用
+- これはGoogle Home APIとGoogle Home APIs for iOSの違い
+
+## 2024-01-XX 実機テストでの問題修正
+- App Groups権限エラーを修正
+  - XcodeでApp Groups capabilityを追加
+  - group.com.tao.test.smarthomeAppを設定
+  - アプリ内の設定も更新
+- Google Sign-Inのスコープ追加無限ループを修正
+  - 初回サインイン時にすべてのスコープをリクエスト
+  - performGoogleSignInからaddScopes呼び出しを削除
+- Google Home SDK接続エラー「Request contains an invalid argument」に対応
+
+## 2024-01-XX Google Sign-In SDKスコープ設定修正
+- GIDSignIn.scopesプロパティが存在しないエラーを修正
+- Google Sign-In SDKの新しいバージョンではスコープ設定方法が変更
+- サインイン後にaddScopesメソッドを使用する方法を維持
+
+## 2024-01-XX Google Home SDK接続エラー修正
+- エラー: "Failed to add scopes: Error Domain=com.google.GIDSignIn Code=-8"
+- 原因: Google Home APIs for iOSでは追加スコープが不要
+- 対策:
+  1. requestHomeSDKScopes()メソッドを修正（スコープ追加をスキップ）
+  2. discoverMatterDevices()でHome.connect()を自動呼び出し
+  3. fetchDevices()とfetchStructures()のエラーメッセージを詳細化
+
+## 2024-01-XX gRPCエラーの対応
+- エラー: "Error Domain=io.grpc Code=3 INVALID_ARGUMENT"
+- 原因: Google Home SDKへの認証情報が正しく設定されていない
+- 対策:
+  1. エラーメッセージの詳細化（gRPCエラーコードを解析）
+  2. UIで家の名前を表示（接続成功時）
+  3. 複数の家がある場合の切り替え機能を追加
+  4. DebugViewにgRPCエラーの詳細情報を表示
+
+- 可能な原因:
+  - Google Homeアプリでデバイスが登録されていない
+  - 異なるGoogleアカウントでログインしている
+  - Google Cloud ConsoleでのAPI設定が不完全
+  - App Groupsエラー（シミュレーターでの実行時）
+
+## 2024-01-XX 接続問題の修正
+- 問題: リロードのたびにGoogle Sign-Inを求められる
+- 原因: 接続状態のチェックが不十分
+- 対策:
+  1. connect()メソッドで既存の接続をチェック
+  2. 接続中状態の場合は待機処理を実装
+  3. Bundle IDの確認ログを追加
+  4. App Groupsの設定確認を強化
+
+## 2024-01-XX HomeClientConfigurationエラー修正
+- エラー: "'HomeClientConfiguration' cannot be constructed because it has no accessible initializers"
+- 原因: HomeClientConfigurationの初期化を試みたが、公開イニシャライザーがない
+- 対策: 不要なデバッグコードを削除
+
+## 2024-01-XX App Groups設定の削除
+- Matterコミッショニングが不要なため、App Groups設定を削除
+- 変更内容:
+  1. smarthomeAppApp.swiftからHome.configureの呼び出しをコメントアウト
+  2. smarthomeApp.entitlementsからApp Groups設定をコメントアウト
+- 効果:
+  - シミュレーターでの実行が可能に
+  - App Groups関連のエラーが解消
+  - gRPCエラーの原因の一つが解消される可能性
+
+## 2024-01-XX unsupportedDeviceエラーの発触
+- エラー: "unsupportedDevice" (AuthorizationError)
+- 原因: Google Home SDKはシミュレーターでは動作しない
+- HomeAPIDocument.mdに明記: "iOSデバイス: iOS 16.4以降を実行する実機（シミュレータ不可）"
+- 対策:
+  1. エラーハンドリングを改善（AuthorizationErrorのキャッチを追加）
+  2. HomeServiceError.unsupportedDeviceを追加
+  3. UIで実機が必要なことを明示
+
+## 2024-01-XX 実機でのgRPCエラーの原因判明
+- エラー: gRPC Code=3 (INVALID_ARGUMENT) - 実機でも発生
+- 原因: Google Home Developer Consoleでのプロジェクト未作成
+- Google Cloud ConsoleとGoogle Home Developer Consoleは別サービス
+- 解決方法:
+  1. Google Home Developer Programに参加申請
+  2. 承認後、Developer Consoleでプロジェクト作成
+  3. 承認待ちの間はモックデータで開発継続
+
+## 2024-01-XX Developer Consoleプロジェクト作成
+- Google Home Developer Consoleで「smarthome-mvp-matter」プロジェクトを作成
+- 変更内容:
+  1. USE_MOCK_DATA_FALLBACKをfalseに設定
+  2. デバッグ出力にプロジェクト名を追加
+  3. fetchStructures()で取得した家の詳細を表示
+  4. 構造体取得後、自動的にデバイスを取得
+
+## 2024-01-XX GoogleHomeServiceビルドエラー修正
+- エラー内容:
+  1. Cannot find 'TARGET_OS_SIMULATOR' in scope
+  2. Cannot find type 'AuthorizationError' in scope
+
+- 修正内容:
+  1. TARGET_OS_SIMULATORはプリプロセッサマクロなのでSwiftでは使用不可
+     - isRunningOnSimulator()ヘルパー関数を作成
+     - #if targetEnvironment(simulator)を使用
+  2. AuthorizationError型がGoogleHomeSDKからエクスポートされていない
+     - 暫定的にAuthorizationError構造体を定義
+     - TODOコメント付きでSDK提供時に削除予定
+
+## 2024-01-XX Google Home SDK接続エラー対応
+- エラー: gRPC Code=3 "Request contains an invalid argument"
+- 原因:
+  1. App Groupsが設定されていない（SDKが内部的に必要）
+  2. Google Home Developer Consoleでのプロジェクト設定が不完全
+
+- 対策:
+  1. App Groupsを有効化（smarthomeApp.entitlementsを修正）
+  2. Home.configure()でApp Groupを設定
+  3. OAuthスコープのデバッグ情報を追加
+
+## 2024-01-XX Google Home APIs for iOSの正しい理解
+- Google Home Developer ConsoleでのMatter/Cloud-to-cloud統合は不要
+- Google Home APIs for iOSは既存のGoogle Homeアプリのデバイスにアクセス
+- 必要な設定:
+  1. Google Cloud ConsoleでHomeGraph APIを有効化（重要）
+  2. Google Homeアプリでデバイスが登録されている
+  3. OAuth設定が正しい
+  4. App Groupsが有効
+
+- gRPC Error Code 3の主な原因:
+  - HomeGraph APIが有効になっていない
+  - Google Homeアプリにデバイスがない
+  - アカウントの不一致
+
+- 確認事項:
+  1. Google Homeアプリで同じアカウントでログイン
+  2. 少なくとも1つの「家」が設定されている
+  3. Bundle IDがすべての場所で一致（com.tao.test.smarthomeApp）
+
+- 次のステップ:
+  1. XcodeでApp Groups capabilityを追加
+  2. Google Home Developer Consoleでプロジェクト設定を確認
+  3. Bundle IDがGoogle Cloud Consoleと一致しているか確認
+  4. ConfigurationInstructions.mdを参照して詳細設定を完了
+
+## 次のステップ
+- ビルドエラーは全て解消完了
+- OAuth認証は成功
+- Google Sign-In統合完了
+- モックデータと実データの切り替えが可能
+- Google Home SDK実装完了（接続可能）
+- GoogleHomeRESTService実装完了（REST API経由でのアクセス可能）
+- 残りの作業：
+  1. Google Sign-Inでの認証後のSDK接続テスト
+  2. デバイス制御の実装（Trait使用）
+  3. デバイスタイプの正確な判定
+  4. リアルタイムデータ同期の実装

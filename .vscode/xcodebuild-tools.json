@@ -1,0 +1,21 @@
+{
+  "variables": {
+    "SDK_VERSION": "18.5"
+  },
+  "sdk": "iphonesimulator${SDK_VERSION}",
+  "workspace": "/Users/matsumura-tao/sources/smarthomeApp",
+  "scheme": "dev",
+  "debugConfigurations": [
+    {
+      "name": "Simulator",
+      "cwd": "${buildPath}",
+      "program": "ios-sim",
+      "args": [
+        "launch",
+        "smarthomeApp",
+        "--devicetypeid",
+        "com.apple.CoreSimulator.SimDeviceType.iPhone-14, ${SDK_VERSION}"
+      ]
+    }
+  ]
+}

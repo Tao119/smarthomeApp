@@ -1,0 +1,134 @@
+import Foundation
+
+// MARK: - API Type
+enum APIType: String, CaseIterable {
+    case homeAPI = "Google Home API"
+    case homeGraph = "HomeGraph API"
+    
+    var displayName: String {
+        return rawValue
+    }
+    
+    var deviceLimit: String {
+        switch self {
+        case .homeAPI:
+            return "750M+ devices (Matter & Cloud)"
+        case .homeGraph:
+            return "Google Nest devices only"
+        }
+    }
+    
+    var advantages: [String] {
+        switch self {
+        case .homeAPI:
+            return [
+                "Matter標準対応",
+                "3倍高速なローカル制御",
+                "申請不要のパブリックベータ",
+                "750M+デバイス対応"
+            ]
+        case .homeGraph:
+            return [
+                "既存実装で利用可能",
+                "Google Nest完全対応",
+                "安定したAPI"
+            ]
+        }
+    }
+}
+
+// MARK: - Development Phase
+enum DevelopmentPhase: String, CaseIterable {
+    case initial = "初期開発"
+    case mvp = "MVP開発"
+    case migration = "移行準備"
+    case production = "本番運用"
+    
+    var recommendedAPI: APIType {
+        switch self {
+        case .initial, .mvp:
+            return .homeGraph  // 初期は安定したHomeGraph APIを使用
+        case .migration, .production:
+            return .homeAPI    // 移行後は新しいHome APIを使用
+        }
+    }
+}
+
+// MARK: - API Configuration
+struct APIConfiguration {
+    let apiType: APIType
+    let clientId: String
+    let redirectURI: String
+    let baseURL: String
+    let scopes: [String]
+    
+    static let homeAPI = APIConfiguration(
+        apiType: .homeAPI,
+        clientId: "777529838280-lmhf537jlcm7hkmqe1toc789ppi35jr0.apps.googleusercontent.com",
+        redirectURI: "com.googleusercontent.apps.777529838280-lmhf537jlcm7hkmqe1toc789ppi35jr0:/oauth",
+        baseURL: "https://homegraph.googleapis.com/v1", // 暫定的にHomeGraphのURLを使用
+        scopes: ["https://www.googleapis.com/auth/homegraph"] // Home APIsのスコープは後日更新
+    )
+    
+    static let homeGraph = APIConfiguration(
+        apiType: .homeGraph,
+        clientId: "777529838280-lmhf537jlcm7hkmqe1toc789ppi35jr0.apps.googleusercontent.com",
+        redirectURI: "com.googleusercontent.apps.777529838280-lmhf537jlcm7hkmqe1toc789ppi35jr0:/oauth",
+        baseURL: "https://homegraph.googleapis.com/v1",
+        scopes: ["https://www.googleapis.com/auth/homegraph"]
+    )
+}
+
+// MARK: - Google Home API Config Manager
+@MainActor
+class GoogleHomeConfigManager: ObservableObject {
+    @Published var targetAPI: APIType = .homeAPI
+    @Published var currentPhase: DevelopmentPhase = .mvp
+    @Published var isSDKAvailable = false
+    
+    var currentConfig: APIConfiguration {
+        switch targetAPI {
+        case .homeAPI:
+            return APIConfiguration.homeAPI
+        case .homeGraph:
+            return APIConfiguration.homeGraph
+        }
+    }
+    
+    init() {
+        checkSDKAvailability()
+    }
+    
+    private func checkSDKAvailability() {
+        // iOS SDK は2025年3月時点でベータ版
+        // 実際のSDK利用可能性をチェック
+        #if canImport(GoogleHomeAPIs)
+        isSDKAvailable = true
+        #else
+        isSDKAvailable = false
+        print("⚠️ Google Home APIs iOS SDK not available. Using mock implementation.")
+        #endif
+    }
+    
+    func getMigrationPlan() -> [String] {
+        return [
+            "1. HomeGraph APIで基本実装（完了）",
+            "2. モックデータでUI/UX検証（進行中）",
+            "3. Google Home APIs iOS SDKベータ導入（待機中）",
+            "4. 段階的にHome APIへ移行",
+            "5. 本番環境でHome API運用"
+        ]
+    }
+}
+
+// MARK: - Google Home API Configuration (新API用)
+class GoogleHomeAPIConfig {
+    static let shared = GoogleHomeAPIConfig()
+    
+    private init() {}
+    
+    func buildAuthURL() -> URL? {
+        let config = GoogleAuthConfig.shared
+        return config.buildAuthURL()
+    }
+}

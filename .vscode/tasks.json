@@ -1,0 +1,74 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "Xcode Build - Debug",
+            "detail": "xcodebuild debug",
+            "command": "xcodebuild",
+            "args": [
+                "-workspace",
+                "TechBlogSpring2025.xcodeproj/project.xcworkspace",
+                "-scheme",
+                "TechBlogSpring2025",
+                "-sdk",
+                "iphonesimulator",
+                "-configuration",
+                "Debug",
+                "-derivedDataPath",
+                ".build/",
+                "build"
+            ],
+            "group": "build"
+        },
+        {
+            "type": "shell",
+            "label": "Boot Simulator",
+            "command": "xcrun",
+            "args": [
+                "simctl",
+                "boot",
+                "iPhone 16 Pro"
+            ],
+            "group": "test"
+        },
+        {
+            "type": "shell",
+            "label": "Run App on Simulator",
+            "command": "xcrun",
+            "args": [
+                "simctl",
+                "install",
+                "booted",
+                ".build/Build/Products/Debug-iphonesimulator/TechBlogSpring2025.app"
+            ],
+            "group": "test",
+            "dependsOn": "Xcode Build - Debug"
+        },
+        {
+            "type": "shell",
+            "label": "Launch App on Simulator",
+            "command": "xcrun",
+            "args": [
+                "simctl",
+                "launch",
+                "booted",
+                "yu1Ro5.TechBlogSpring2025"
+            ],
+            "group": "test",
+            "dependsOn": "Run App on Simulator"
+        },
+        {
+            "type": "shell",
+            "label": "Build and Run Sequence",
+            "dependsOn": [
+                "Xcode Build - Debug",
+                "Boot Simulator",
+                "Run App on Simulator",
+                "Launch App on Simulator"
+            ],
+            "dependsOrder": "sequence",
+            "group": "test"
+        }
+    ]
+}
